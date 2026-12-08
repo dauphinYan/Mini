@@ -1,0 +1,17 @@
+# Unreal Engine generated files
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+*.log
+
+# Local IDE files and generated project files
+/.vscode/
+/.vs/
+/.idea/
+/*.sln
+/*.slnx
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
