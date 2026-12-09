@@ -1,0 +1,14 @@
+#pragma once
+
+#include "NativeGameplayTags.h"
+
+namespace MiniGameplayTags
+{
+	MINI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Time_Period_Morning)
+	MINI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Time_Period_Afternoon)
+	MINI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Time_Period_Night)
+	MINI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Time_Weather_Sunny)
+	MINI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Time_Weather_Rainy)
+	MINI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Time_Weather_Cloudy)
+	MINI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Time_Weather_FestivalNight)
+}
