@@ -69,6 +69,9 @@ public:
 	// 查询指定天数与时段的天气。
 	FGameplayTag GetWeatherForSlot(int32 Day, const FGameplayTag& PeriodTag) const;
 
+	// 查询指定时段的起始小时
+	bool GetPeriodStartHour(const FGameplayTag& PeriodTag, int32& OutStartHour) const;
+
 public:
 	FOnMiniTimeChanged OnTimeChanged;
 

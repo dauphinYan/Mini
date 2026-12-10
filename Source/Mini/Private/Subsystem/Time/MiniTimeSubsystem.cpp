@@ -199,6 +199,11 @@ FGameplayTag UMiniTimeSubsystem::GetWeatherForSlot(int32 Day, const FGameplayTag
 	return WeatherTag;
 }
 
+bool UMiniTimeSubsystem::GetPeriodStartHour(const FGameplayTag& PeriodTag, int32& OutStartHour) const
+{
+	return EnsureConfigValid(TEXT("GetPeriodStartHour")) && ScheduleConfig->FindPeriodStartHour(PeriodTag, OutStartHour);
+}
+
 bool UMiniTimeSubsystem::EnsureConfigValid(const TCHAR* ContextName) const
 {
 	if (HasValidConfig())
