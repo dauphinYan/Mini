@@ -31,4 +31,42 @@ namespace MiniGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_FlowerBasket, "Interactable.FlowerBasket");
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_TimberStack, "Interactable.TimberStack");
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_FestivalLanternRack, "Interactable.FestivalLanternRack");
+
+	UE_DEFINE_GAMEPLAY_TAG(Location_Plaza, "Location.Plaza");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Blacksmith, "Location.Blacksmith");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Tavern, "Location.Tavern");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Cottage, "Location.Cottage");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Blacksmith_Forge, "Location.Blacksmith.Forge");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Blacksmith_Shelter, "Location.Blacksmith.Shelter");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Plaza_LaoTie, "Location.Plaza.LaoTie");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Plaza_XiaoLing, "Location.Plaza.XiaoLing");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Plaza_AMo, "Location.Plaza.AMo");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Tavern_LaoTie, "Location.Tavern.LaoTie");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Tavern_XiaoLing, "Location.Tavern.XiaoLing");
+	UE_DEFINE_GAMEPLAY_TAG(Location_Tavern_AMo, "Location.Tavern.AMo");
+
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_StreetLamp_Broken, "WorldObject.StreetLamp.Broken");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_StreetLamp_Good, "WorldObject.StreetLamp.Good");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_PlazaStreetLamp, "WorldObject.PlazaStreetLamp");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_BlacksmithFurnace, "WorldObject.BlacksmithFurnace");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_TavernLights, "WorldObject.TavernLights");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_FlowerStall_Base, "WorldObject.FlowerStall.Base");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_FlowerStall_LanternDecor, "WorldObject.FlowerStall.LanternDecor");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_FestivalLanternRack, "WorldObject.FestivalLanternRack");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_FestivalLanterns, "WorldObject.FestivalLanterns");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_FestivalBunting, "WorldObject.FestivalBunting");
+	UE_DEFINE_GAMEPLAY_TAG(WorldObject_WetLanterns, "WorldObject.WetLanterns");
+
+	UE_DEFINE_GAMEPLAY_TAG(Env_Preset_MorningSunny, "Env.Preset.MorningSunny");
+	UE_DEFINE_GAMEPLAY_TAG(Env_Preset_AfternoonSunny, "Env.Preset.AfternoonSunny");
+	UE_DEFINE_GAMEPLAY_TAG(Env_Preset_AfternoonSunset, "Env.Preset.AfternoonSunset");
+	UE_DEFINE_GAMEPLAY_TAG(Env_Preset_AfternoonRainy, "Env.Preset.AfternoonRainy");
+	UE_DEFINE_GAMEPLAY_TAG(Env_Preset_NightClear, "Env.Preset.NightClear");
+	UE_DEFINE_GAMEPLAY_TAG(Env_Preset_NightCloudy, "Env.Preset.NightCloudy");
+	UE_DEFINE_GAMEPLAY_TAG(Env_Preset_FestivalNight, "Env.Preset.FestivalNight");
+
+	UE_DEFINE_GAMEPLAY_TAG(NpcState_Idle, "NpcState.Idle");
+	UE_DEFINE_GAMEPLAY_TAG(NpcState_Working, "NpcState.Working");
+	UE_DEFINE_GAMEPLAY_TAG(NpcState_Sheltering, "NpcState.Sheltering");
+	UE_DEFINE_GAMEPLAY_TAG(NpcState_Celebrating, "NpcState.Celebrating");
 }
