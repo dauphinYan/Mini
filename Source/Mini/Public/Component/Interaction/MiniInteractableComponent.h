@@ -12,6 +12,9 @@ class MINI_API UMiniInteractableComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UMiniInteractableComponent();
+
+public:
 	virtual void BeginPlay() override;
 
 	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
@@ -35,13 +38,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Interaction")
 	const FGameplayTag& GetTargetTag() const { return TargetTag; }
 
-	/** 获取交互对象类型 */
-	EMiniInteractableType GetInteractableType() const { return InteractableType; }
+	/** 获取交互分类标签 */
+	UFUNCTION(BlueprintPure, Category = "Interaction")
+	const FGameplayTag& GetInteractableTypeTag() const { return InteractableTypeTag; }
 
 public:
-	/** 交互类型 */
-	UPROPERTY(EditAnywhere, Category = "Interaction")
-	EMiniInteractableType InteractableType = EMiniInteractableType::Npc;
+	/** 交互分类标签 */
+	UPROPERTY(EditAnywhere, Category = "Interaction", meta = (Categories = "Interactable"))
+	FGameplayTag InteractableTypeTag;
 
 	/** 对象标签 */
 	UPROPERTY(EditAnywhere, Category = "Interaction", meta = (Categories = "NPC,Interactable"))

@@ -8,7 +8,7 @@ AMiniFlowPoint::AMiniFlowPoint()
 	PointRoot = CreateDefaultSubobject<USceneComponent>(TEXT("PointRoot"));
 	SetRootComponent(PointRoot);
 	InteractableComponent = CreateDefaultSubobject<UMiniInteractableComponent>(TEXT("Interactable"));
-	InteractableComponent->InteractableType = EMiniInteractableType::Bed;
+	InteractableComponent->InteractableTypeTag = MiniGameplayTags::Interactable_Facility_Bed;
 }
 
 void AMiniFlowPoint::OnConstruction(const FTransform& Transform)
@@ -29,19 +29,19 @@ void AMiniFlowPoint::SyncInteractableComponent()
 	switch (Action)
 	{
 	case EMiniFlowAction::Rest:
-		InteractableComponent->InteractableType = EMiniInteractableType::Bed;
+		InteractableComponent->InteractableTypeTag = Interactable_Facility_Bed;
 		InteractableComponent->TargetTag = Interactable_Bed;
 		break;
 	case EMiniFlowAction::Festival:
-		InteractableComponent->InteractableType = EMiniInteractableType::FestivalPoint;
+		InteractableComponent->InteractableTypeTag = Interactable_Facility_FestivalPoint;
 		InteractableComponent->TargetTag = Interactable_FestivalPoint;
 		break;
 	case EMiniFlowAction::QuestObject:
-		InteractableComponent->InteractableType = EMiniInteractableType::QuestObject;
+		InteractableComponent->InteractableTypeTag = Interactable_Object_Quest;
 		InteractableComponent->TargetTag = ObjectTag;
 		break;
 	case EMiniFlowAction::NoticeBoard:
-		InteractableComponent->InteractableType = EMiniInteractableType::NoticeBoard;
+		InteractableComponent->InteractableTypeTag = Interactable_Object_NoticeBoard;
 		InteractableComponent->TargetTag = Interactable_NoticeBoard;
 		break;
 	}

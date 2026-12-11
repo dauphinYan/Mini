@@ -25,9 +25,19 @@ namespace MiniGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Ending_WarmTownNight, "Ending.WarmTownNight");
 	UE_DEFINE_GAMEPLAY_TAG(Ending_RadiantFestival, "Ending.RadiantFestival");
 
+	UE_DEFINE_GAMEPLAY_TAG(NPC, "NPC");
 	UE_DEFINE_GAMEPLAY_TAG(NPC_LaoTie, "NPC.LaoTie");
 	UE_DEFINE_GAMEPLAY_TAG(NPC_XiaoLing, "NPC.XiaoLing");
 	UE_DEFINE_GAMEPLAY_TAG(NPC_AMo, "NPC.AMo");
+
+	UE_DEFINE_GAMEPLAY_TAG(Interactable, "Interactable");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_NPC, "Interactable.NPC");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_Object, "Interactable.Object");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_Object_Quest, "Interactable.Object.Quest");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_Object_NoticeBoard, "Interactable.Object.NoticeBoard");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_Facility, "Interactable.Facility");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_Facility_Bed, "Interactable.Facility.Bed");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_Facility_FestivalPoint, "Interactable.Facility.FestivalPoint");
 
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_BrokenStreetLamp, "Interactable.BrokenStreetLamp");
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_WetLanterns, "Interactable.WetLanterns");

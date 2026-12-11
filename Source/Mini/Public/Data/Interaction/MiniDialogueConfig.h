@@ -16,6 +16,13 @@ public:
 #endif
 
 public:
+	/** 查找分类提示模板 */
+	const FText* FindPromptFormatForTag(const FGameplayTag& InteractableTypeTag) const;
+
+	/** 查找分类兜底对白 */
+	const FText* FindObservationTextForTag(const FGameplayTag& InteractableTypeTag,
+		const EMiniQuestState* BoundQuestState = nullptr) const;
+
 	/** 查找对象元数据 */
 	const FMiniInteractableMetaConfig* FindInteractableMeta(const FGameplayTag& TargetTag) const;
 
@@ -29,6 +36,10 @@ public:
 	bool HasValidDefinitions() const;
 
 public:
+	/** 分类配置表 */
+	UPROPERTY(EditAnywhere, Category = "Dialogue")
+	TArray<FMiniInteractableCategoryConfig> InteractableCategoryConfigs;
+
 	/** 交互对象表 */
 	UPROPERTY(EditAnywhere, Category = "Dialogue")
 	TArray<FMiniInteractableMetaConfig> InteractableMetas;

@@ -7,6 +7,17 @@
 
 namespace MiniDialogueValidation
 {
+	int32 GetTagDepth(FGameplayTag Tag)
+	{
+		int32 Depth = 0;
+		while (Tag.IsValid())
+		{
+			++Depth;
+			Tag = Tag.RequestDirectParent();
+		}
+		return Depth;
+	}
+
 	bool IsChildTag(const FGameplayTag& Tag, const FGameplayTag& Root)
 	{
 		return Tag.IsValid() && Tag != Root && Tag.MatchesTag(Root);
@@ -15,8 +26,7 @@ namespace MiniDialogueValidation
 	bool IsTargetTag(const FGameplayTag& Tag)
 	{
 		using namespace MiniGameplayTags;
-		return IsChildTag(Tag, NPC_LaoTie.GetTag().RequestDirectParent())
-			|| IsChildTag(Tag, Interactable_Bed.GetTag().RequestDirectParent());
+		return IsChildTag(Tag, NPC) || IsChildTag(Tag, Interactable);
 	}
 
 	bool IsQuestTag(const FGameplayTag& Tag)
@@ -49,6 +59,39 @@ namespace MiniDialogueValidation
 		};
 
 		Check(!Config.InteractableMetas.IsEmpty(), TEXT("Define at least one interactable."));
+		Check(!Config.InteractableCategoryConfigs.IsEmpty(), TEXT("Define at least one interactable category config."));
+		TSet<FGameplayTag> CategoryTags;
+		for (const FMiniInteractableCategoryConfig& Category : Config.InteractableCategoryConfigs)
+		{
+			Check(Category.InteractableTag.IsValid()
+				&& Category.InteractableTag.MatchesTag(MiniGameplayTags::Interactable)
+				&& !CategoryTags.Contains(Category.InteractableTag),
+				FString::Printf(TEXT("Invalid or duplicate category tag: %s."),
+					*Category.InteractableTag.ToString()));
+
+			bool bHasEmptyQuestText = false;
+			bool bHasQuestText = false;
+			for (const TPair<EMiniQuestState, FText>& Pair : Category.QuestStateObservationTexts)
+			{
+				if (Pair.Value.IsEmpty())
+				{
+					bHasEmptyQuestText = true;
+				}
+				else
+				{
+					bHasQuestText = true;
+				}
+			}
+
+			Check(!bHasEmptyQuestText,
+				FString::Printf(TEXT("Category %s has an empty quest state observation text."),
+					*Category.InteractableTag.ToString()));
+			Check(!Category.PromptFormat.IsEmpty() || !Category.DefaultObservationText.IsEmpty() || bHasQuestText,
+				FString::Printf(TEXT("Category %s requires at least one prompt or observation text."),
+					*Category.InteractableTag.ToString()));
+			CategoryTags.Add(Category.InteractableTag);
+		}
+
 		TSet<FGameplayTag> TargetTags;
 		for (const FMiniInteractableMetaConfig& Meta : Config.InteractableMetas)
 		{
@@ -88,6 +131,92 @@ namespace MiniDialogueValidation
 		}
 		return bValid;
 	}
+}
+
+const FText* UMiniDialogueConfig::FindPromptFormatForTag(const FGameplayTag& InteractableTypeTag) const
+{
+	if (!InteractableTypeTag.IsValid())
+	{
+		return nullptr;
+	}
+
+	const FText* BestFormat = nullptr;
+	int32 BestDepth = 0;
+	for (const FMiniInteractableCategoryConfig& Category : InteractableCategoryConfigs)
+	{
+		if (!Category.InteractableTag.IsValid() || Category.PromptFormat.IsEmpty()
+			|| !InteractableTypeTag.MatchesTag(Category.InteractableTag))
+		{
+			continue;
+		}
+
+		const int32 Depth = MiniDialogueValidation::GetTagDepth(Category.InteractableTag);
+		if (Depth >= BestDepth)
+		{
+			BestDepth = Depth;
+			BestFormat = &Category.PromptFormat;
+		}
+	}
+	return BestFormat;
+}
+
+const FText* UMiniDialogueConfig::FindObservationTextForTag(const FGameplayTag& InteractableTypeTag,
+	const EMiniQuestState* BoundQuestState) const
+{
+	if (!InteractableTypeTag.IsValid())
+	{
+		return nullptr;
+	}
+
+	if (BoundQuestState)
+	{
+		const FText* BestQuestText = nullptr;
+		int32 BestQuestDepth = 0;
+		for (const FMiniInteractableCategoryConfig& Category : InteractableCategoryConfigs)
+		{
+			if (!Category.InteractableTag.IsValid()
+				|| !InteractableTypeTag.MatchesTag(Category.InteractableTag))
+			{
+				continue;
+			}
+
+			const FText* FoundText = Category.QuestStateObservationTexts.Find(*BoundQuestState);
+			if (!FoundText || FoundText->IsEmpty())
+			{
+				continue;
+			}
+
+			const int32 Depth = MiniDialogueValidation::GetTagDepth(Category.InteractableTag);
+			if (Depth >= BestQuestDepth)
+			{
+				BestQuestDepth = Depth;
+				BestQuestText = FoundText;
+			}
+		}
+		if (BestQuestText)
+		{
+			return BestQuestText;
+		}
+	}
+
+	const FText* BestDefaultText = nullptr;
+	int32 BestDefaultDepth = 0;
+	for (const FMiniInteractableCategoryConfig& Category : InteractableCategoryConfigs)
+	{
+		if (!Category.InteractableTag.IsValid() || Category.DefaultObservationText.IsEmpty()
+			|| !InteractableTypeTag.MatchesTag(Category.InteractableTag))
+		{
+			continue;
+		}
+
+		const int32 Depth = MiniDialogueValidation::GetTagDepth(Category.InteractableTag);
+		if (Depth >= BestDefaultDepth)
+		{
+			BestDefaultDepth = Depth;
+			BestDefaultText = &Category.DefaultObservationText;
+		}
+	}
+	return BestDefaultText;
 }
 
 const FMiniInteractableMetaConfig* UMiniDialogueConfig::FindInteractableMeta(const FGameplayTag& TargetTag) const

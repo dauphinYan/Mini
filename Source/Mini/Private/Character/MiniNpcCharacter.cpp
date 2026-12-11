@@ -1,6 +1,7 @@
 #include "Character/MiniNpcCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Component/NPC/MiniNpcNameplateComponent.h"
+#include "Data/MiniGameplayTags.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Component/Interaction/MiniInteractableComponent.h"
 #include "Component/NPC/MiniNpcScheduleComponent.h"
@@ -23,7 +24,7 @@ AMiniNpcCharacter::AMiniNpcCharacter()
 	ScheduleComponent = CreateDefaultSubobject<UMiniNpcScheduleComponent>(TEXT("ScheduleComponent"));
 
 	InteractableComponent = CreateDefaultSubobject<UMiniInteractableComponent>(TEXT("InteractableComponent"));
-	InteractableComponent->InteractableType = EMiniInteractableType::Npc;
+	InteractableComponent->InteractableTypeTag = MiniGameplayTags::Interactable_NPC;
 
 	NameplateWidgetComponent = CreateDefaultSubobject<UMiniNpcNameplateComponent>(TEXT("NameplateWidgetComponent"));
 	NameplateWidgetComponent->SetupAttachment(RootComponent);

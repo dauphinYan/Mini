@@ -14,11 +14,11 @@ struct MINI_API FMiniDialogueEvaluator
 		const FMiniDialogueEvalContext& Context);
 
 	/** 组装对白和操作选项 */
-	static bool BuildDialogueView(const UMiniDialogueConfig& Config, EMiniInteractableType Type,
+	static bool BuildDialogueView(const UMiniDialogueConfig& Config, const FGameplayTag& InteractableTypeTag,
 		const FGameplayTag& TargetTag, const FMiniDialogueEntry* Entry, const FMiniDialogueEvalContext& Context,
 		FMiniActiveDialogueView& OutView);
 
 	/** 生成当前交互提示 */
-	static FText BuildInteractionPrompt(const UMiniDialogueConfig& Config, EMiniInteractableType Type,
+	static FText BuildInteractionPrompt(const UMiniDialogueConfig& Config, const FGameplayTag& InteractableTypeTag,
 		const FGameplayTag& TargetTag, const FMiniDialogueEvalContext& Context);
 };

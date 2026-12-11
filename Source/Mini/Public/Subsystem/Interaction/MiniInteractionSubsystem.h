@@ -39,7 +39,7 @@ public:
 	bool TryBeginInteraction(UMiniInteractableComponent* TargetComponent);
 
 	/** 按标签打开已注册目标 */
-	bool TryBeginInteractionByTag(EMiniInteractableType Type, const FGameplayTag& TargetTag);
+	bool TryBeginInteractionByTag(const FGameplayTag& InteractableTypeTag, const FGameplayTag& TargetTag);
 
 	/** 提交当前选项 */
 	bool SelectOption(int32 OptionIndex);

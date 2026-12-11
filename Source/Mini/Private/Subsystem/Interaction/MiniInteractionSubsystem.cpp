@@ -1,6 +1,7 @@
 #include "Subsystem/Interaction/MiniInteractionSubsystem.h"
 #include "Data/Interaction/MiniDialogueConfig.h"
 #include "Data/Interaction/MiniDialogueSettings.h"
+#include "Data/MiniGameplayTags.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -119,7 +120,7 @@ bool UMiniInteractionSubsystem::CanInteractWith(const UMiniInteractableComponent
 		return false;
 	}
 
-	FText Prompt = FMiniDialogueEvaluator::BuildInteractionPrompt(*DialogueConfig, Component.GetInteractableType(),
+	FText Prompt = FMiniDialogueEvaluator::BuildInteractionPrompt(*DialogueConfig, Component.GetInteractableTypeTag(),
 		Component.GetTargetTag(), Context);
 	const bool bAvailable = !Prompt.IsEmpty();
 	if (OutPrompt)
@@ -137,13 +138,14 @@ bool UMiniInteractionSubsystem::TryBeginInteraction(UMiniInteractableComponent* 
 		&& OpenDialogue(*TargetComponent);
 }
 
-bool UMiniInteractionSubsystem::TryBeginInteractionByTag(EMiniInteractableType Type, const FGameplayTag& TargetTag)
+bool UMiniInteractionSubsystem::TryBeginInteractionByTag(const FGameplayTag& InteractableTypeTag,
+	const FGameplayTag& TargetTag)
 {
 	for (const TWeakObjectPtr<UMiniInteractableComponent>& Registered : RegisteredInteractables)
 	{
 		UMiniInteractableComponent* Target = Registered.Get();
-		if (Target && Target->GetInteractableType() == Type && Target->GetTargetTag() == TargetTag
-			&& OpenDialogue(*Target))
+		if (Target && Target->GetInteractableTypeTag().MatchesTag(InteractableTypeTag)
+			&& Target->GetTargetTag() == TargetTag && OpenDialogue(*Target))
 		{
 			return true;
 		}
@@ -169,7 +171,8 @@ bool UMiniInteractionSubsystem::OpenDialogue(UMiniInteractableComponent& Target)
 	const FGameplayTag& Tag = Target.GetTargetTag();
 	const FMiniDialogueEntry* Entry = FMiniDialogueEvaluator::SelectBestEntry(*DialogueConfig, Tag, Context);
 	FMiniActiveDialogueView View;
-	if (!FMiniDialogueEvaluator::BuildDialogueView(*DialogueConfig, Target.GetInteractableType(), Tag, Entry, Context, View))
+	if (!FMiniDialogueEvaluator::BuildDialogueView(*DialogueConfig, Target.GetInteractableTypeTag(), Tag, Entry,
+		Context, View))
 	{
 		return false;
 	}
@@ -213,7 +216,8 @@ bool UMiniInteractionSubsystem::SelectOption(int32 OptionIndex)
 	}
 
 	FMiniActiveDialogueView View;
-	if (!FMiniDialogueEvaluator::BuildDialogueView(*DialogueConfig, Target->GetInteractableType(), Tag, Entry, Context, View))
+	if (!FMiniDialogueEvaluator::BuildDialogueView(*DialogueConfig, Target->GetInteractableTypeTag(), Tag, Entry,
+		Context, View))
 	{
 		CloseDialogue(EMiniDialogueCloseReason::TargetInvalidated);
 		return false;
@@ -309,25 +313,23 @@ bool UMiniInteractionSubsystem::BuildEvalContext(const UMiniInteractableComponen
 		OutContext.QuestStates.Add(Tag, Quest->GetQuestState(Tag));
 	}
 
-	switch (Target.GetInteractableType())
+	const FGameplayTag& TypeTag = Target.GetInteractableTypeTag();
+	if (TypeTag.MatchesTag(MiniGameplayTags::Interactable_NPC))
 	{
-	case EMiniInteractableType::Npc:
 		Quest->GetAcceptableQuestsForNpc(Target.GetTargetTag(), OutContext.AcceptableQuestTags);
 		for (const FGameplayTag& Tag : OutContext.AcceptableQuestTags)
 		{
 			OutContext.QuestDefinitions.Add(Tag, *Quest->GetQuestDefinition(Tag));
 		}
-		break;
-	case EMiniInteractableType::QuestObject:
+	}
+	else if (TypeTag.MatchesTag(MiniGameplayTags::Interactable_Object_Quest))
+	{
 		OutContext.BoundObjectQuestTag = Quest->FindQuestForExecutionObject(Target.GetTargetTag());
 		if (const FMiniQuestDefinition* Definition = Quest->GetQuestDefinition(OutContext.BoundObjectQuestTag))
 		{
 			OutContext.QuestDefinitions.Add(OutContext.BoundObjectQuestTag, *Definition);
 			OutContext.bCanCompleteBoundQuest = Quest->CanCompleteQuest(OutContext.BoundObjectQuestTag);
 		}
-		break;
-	default:
-		break;
 	}
 	return true;
 }
@@ -344,8 +346,8 @@ bool UMiniInteractionSubsystem::UpdateEntry(FName EntryId)
 	}
 
 	FMiniActiveDialogueView View;
-	if (!FMiniDialogueEvaluator::BuildDialogueView(*DialogueConfig, Target->GetInteractableType(), Target->GetTargetTag(),
-		Entry, Context, View))
+	if (!FMiniDialogueEvaluator::BuildDialogueView(*DialogueConfig, Target->GetInteractableTypeTag(),
+		Target->GetTargetTag(), Entry, Context, View))
 	{
 		return false;
 	}

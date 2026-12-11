@@ -8,16 +8,6 @@
 DECLARE_LOG_CATEGORY_EXTERN(LogMiniInteraction, Log, All);
 
 UENUM()
-enum class EMiniInteractableType : uint8
-{
-	Npc,
-	QuestObject,
-	NoticeBoard,
-	Bed,
-	FestivalPoint
-};
-
-UENUM()
 enum class EMiniDialogueRulePriority : uint8
 {
 	Default,
@@ -141,6 +131,28 @@ struct FMiniDialogueEntry
 	/** 补齐动态选项 */
 	UPROPERTY(EditAnywhere, Category = "Dialogue")
 	bool bAutoAppendDynamicOptions = true;
+};
+
+USTRUCT()
+struct FMiniInteractableCategoryConfig
+{
+	GENERATED_BODY()
+
+	/** 交互分类标签 */
+	UPROPERTY(EditAnywhere, Category = "Dialogue", meta = (Categories = "Interactable"))
+	FGameplayTag InteractableTag;
+
+	/** 默认交互提示模板 */
+	UPROPERTY(EditAnywhere, Category = "Dialogue")
+	FText PromptFormat;
+
+	/** 默认兜底对白正文 */
+	UPROPERTY(EditAnywhere, Category = "Dialogue", meta = (MultiLine = "true"))
+	FText DefaultObservationText;
+
+	/** 绑定任务状态兜底对白 */
+	UPROPERTY(EditAnywhere, Category = "Dialogue")
+	TMap<EMiniQuestState, FText> QuestStateObservationTexts;
 };
 
 USTRUCT()

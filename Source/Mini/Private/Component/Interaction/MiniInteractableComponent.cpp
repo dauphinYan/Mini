@@ -1,8 +1,14 @@
 #include "Component/Interaction/MiniInteractableComponent.h"
 #include "Data/Interaction/MiniDialogueConfig.h"
+#include "Data/MiniGameplayTags.h"
 #include "Engine/World.h"
 #include "Subsystem/Interaction/MiniInteractionSubsystem.h"
 #include "Component/NPC/MiniNpcScheduleComponent.h"
+
+UMiniInteractableComponent::UMiniInteractableComponent()
+{
+	InteractableTypeTag = MiniGameplayTags::Interactable_NPC;
+}
 
 void UMiniInteractableComponent::BeginPlay()
 {
