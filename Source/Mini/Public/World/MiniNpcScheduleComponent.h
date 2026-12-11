@@ -2,7 +2,10 @@
 
 #include "Components/ActorComponent.h"
 #include "Data/World/MiniWorldTypes.h"
+#include "Engine/EngineTypes.h"
 #include "MiniNpcScheduleComponent.generated.h"
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMiniNpcResolvedStateApplied, const FMiniNpcResolvedState&);
 
 UCLASS(ClassGroup = (Mini), meta = (BlueprintSpawnableComponent))
 class MINI_API UMiniNpcScheduleComponent : public UActorComponent
@@ -23,6 +26,9 @@ public:
 	const FMiniNpcResolvedState& GetCurrentResolvedState() const { return CurrentResolvedState; }
 
 public:
+	/** 日程应用后通知 */
+	FOnMiniNpcResolvedStateApplied OnResolvedStateApplied;
+
 	// 所属角色标记
 	UPROPERTY(EditAnywhere, Category = "World", meta = (Categories = "NPC"))
 	FGameplayTag NpcTag;
@@ -33,4 +39,10 @@ private:
 	bool bInitialCollisionEnabled = false;
 
 	bool bInitialTickEnabled = false;
+
+	bool bInitialMovementTickEnabled = false;
+
+	TEnumAsByte<EMovementMode> InitialMovementMode = MOVE_None;
+
+	uint8 InitialCustomMovementMode = 0;
 };

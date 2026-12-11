@@ -1,6 +1,7 @@
 #include "World/MiniNpcScheduleComponent.h"
 #include "Engine/World.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Subsystem/World/MiniWorldDirectorSubsystem.h"
 
 void UMiniNpcScheduleComponent::BeginPlay()
@@ -9,6 +10,14 @@ void UMiniNpcScheduleComponent::BeginPlay()
 
 	bInitialCollisionEnabled = GetOwner()->GetActorEnableCollision();
 	bInitialTickEnabled = GetOwner()->IsActorTickEnabled();
+
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	if (const UCharacterMovementComponent* Movement = Character ? Character->GetCharacterMovement() : nullptr)
+	{
+		bInitialMovementTickEnabled = Movement->IsComponentTickEnabled();
+		InitialMovementMode = Movement->MovementMode;
+		InitialCustomMovementMode = Movement->CustomMovementMode;
+	}
 
 	if (UMiniWorldDirectorSubsystem* Director = GetWorld()->GetSubsystem<UMiniWorldDirectorSubsystem>())
 	{
@@ -39,5 +48,23 @@ void UMiniNpcScheduleComponent::ApplyResolvedState(const FMiniNpcResolvedState& 
 	CurrentResolvedState = State;
 	Owner.SetActorEnableCollision(State.bIsPresent && bInitialCollisionEnabled);
 	Owner.SetActorTickEnabled(State.bIsPresent && bInitialTickEnabled);
+
+	const ACharacter* Character = Cast<ACharacter>(&Owner);
+	if (UCharacterMovementComponent* Movement = Character ? Character->GetCharacterMovement() : nullptr)
+	{
+		if (State.bIsPresent)
+		{
+			Movement->SetMovementMode(InitialMovementMode, InitialCustomMovementMode);
+			Movement->SetComponentTickEnabled(bInitialMovementTickEnabled);
+		}
+		else
+		{
+			Movement->StopMovementImmediately();
+			Movement->DisableMovement();
+			Movement->SetComponentTickEnabled(false);
+		}
+	}
+
 	Owner.SetActorHiddenInGame(!State.bIsPresent);
+	OnResolvedStateApplied.Broadcast(State);
 }

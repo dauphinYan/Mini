@@ -3,9 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
+#include "Character/MiniCharacterBase.h"
 #include "Logging/LogMacros.h"
-#include "MiniCharacter.generated.h"
+#include "MiniPlayerCharacter.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
@@ -15,60 +15,55 @@ struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
-UCLASS(config=Game)
-class AMiniCharacter : public ACharacter
+UCLASS(config = Game)
+class MINI_API AMiniPlayerCharacter : public AMiniCharacterBase
 {
 	GENERATED_BODY()
 
-	/** Camera boom positioning the camera behind the character */
+	/** 相机弹簧臂 */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	USpringArmComponent* CameraBoom;
 
-	/** Follow camera */
+	/** 跟随相机 */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FollowCamera;
-	
-	/** MappingContext */
+
+	/** 默认输入映射 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputMappingContext* DefaultMappingContext;
 
-	/** Jump Input Action */
+	/** 跳跃输入 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* JumpAction;
 
-	/** Move Input Action */
+	/** 移动输入 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* MoveAction;
 
-	/** Look Input Action */
+	/** 视角输入 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
 public:
-	AMiniCharacter();
-	
+	AMiniPlayerCharacter();
 
 protected:
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
-	/** Called for movement input */
+protected:
+	/** 处理移动输入 */
 	void Move(const FInputActionValue& Value);
 
-	/** Called for looking input */
+	/** 处理视角输入 */
 	void Look(const FInputActionValue& Value);
 
+	/** 检查输入锁后跳跃 */
 	void StartJump();
 
-protected:
-	// APawn interface
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-	
-	// To add mapping context
-	virtual void BeginPlay();
-
 public:
-	/** Returns CameraBoom subobject **/
-	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
-	/** Returns FollowCamera subobject **/
-	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
-};
+	/** 获取相机弹簧臂 */
+	FORCEINLINE USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 
+	/** 获取跟随相机 */
+	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+};
