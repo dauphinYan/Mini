@@ -66,6 +66,9 @@ public:
 	// 检查日程是否加载且时段定义有效。
 	bool HasValidConfig() const;
 
+	// 获取只读日程配置。
+	const UMiniDailyScheduleConfig* GetScheduleConfig() const { return ScheduleConfig.Get(); }
+
 	// 查询指定天数与时段的天气。
 	FGameplayTag GetWeatherForSlot(int32 Day, const FGameplayTag& PeriodTag) const;
 
