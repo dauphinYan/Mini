@@ -2,6 +2,7 @@
 
 #include "Data/Interaction/MiniInteractionTypes.h"
 #include "GameFramework/PlayerController.h"
+#include "Gameplay/MiniHudTypes.h"
 #include "TimerManager.h"
 #include "MiniFlowPlayerController.generated.h"
 
@@ -40,6 +41,10 @@ public:
 private:
 	void UpdatePrompt();
 
+	void SetPrompt(const FText& Prompt);
+
+	void HandleQuestChanged(const FMiniQuestStateChangeEvent& Event);
+
 	void HandleDialogueOpened(const FMiniActiveDialogueView& View);
 
 	void HandleDialogueUpdated(const FMiniActiveDialogueView& View);
@@ -63,4 +68,9 @@ private:
 	TObjectPtr<UMiniFlowWidget> FlowWidget;
 
 	FTimerHandle PromptTimer;
+
+	FText LastPromptText;
+
+	// 每次耗时流程最多完成一项任务。
+	TOptional<FMiniHudQuestToast> PendingCompletionToast;
 };

@@ -6,7 +6,7 @@
 
 MINI_API DECLARE_LOG_CATEGORY_EXTERN(LogMiniQuest, Log, All);
 
-UENUM()
+UENUM(BlueprintType)
 enum class EMiniQuestState : uint8
 {
 	NotAccepted,
@@ -15,7 +15,7 @@ enum class EMiniQuestState : uint8
 	Completed
 };
 
-UENUM()
+UENUM(BlueprintType)
 enum class EMiniQuestCategory : uint8
 {
 	KeyPreparation,

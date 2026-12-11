@@ -26,7 +26,7 @@ enum class EMiniDialogueRulePriority : uint8
 	SpecificEvent
 };
 
-UENUM()
+UENUM(BlueprintType)
 enum class EMiniDialogueOptionAction : uint8
 {
 	Close,
@@ -182,19 +182,32 @@ struct FMiniDialogueEvalContext
 	FText DisplayNameOverride;
 };
 
+USTRUCT(BlueprintType)
 struct FMiniDialogueResolvedOption
 {
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
 	int32 OptionIndex = 0;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
 	FText DisplayText;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
 	EMiniDialogueOptionAction ActionType = EMiniDialogueOptionAction::Close;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
 	FGameplayTag TargetQuestTag;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
 	FName NextEntryId;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
 	int32 CostHours = 0;
+
+	/** 独立徽标使用的无耗时文案 */
+	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
+	FText LabelWithoutCost;
 };
 
 struct FMiniActiveDialogueView

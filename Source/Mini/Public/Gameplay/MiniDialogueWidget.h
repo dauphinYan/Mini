@@ -44,8 +44,28 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Dialogue")
 	TSubclassOf<UMiniDialogueOptionWidget> OptionWidgetClass;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UWidget> SpeakerPanel;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> ControlHintText;
+
+	/** 对话打开 */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Dialogue")
+	void BP_OnDialogueOpened(const FText& SpeakerName);
+
+	/** 对话换页 */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Dialogue")
+	void BP_OnDialogueUpdated();
+
+	/** 对话关闭 */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Dialogue")
+	void BP_OnDialogueClosed();
+
 private:
 	void HandleOptionSelected(int32 OptionIndex);
 
 	void ClearOptions();
+
+	bool bDialogueOpen = false;
 };

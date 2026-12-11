@@ -56,6 +56,9 @@ public:
 	// 查询快照
 	const FMiniWorldPresentationSnapshot& GetCurrentSnapshot() const { return CurrentSnapshot; }
 
+	/** 查询角色配置名 */
+	FText GetNpcDisplayName(const FGameplayTag& NpcTag) const;
+
 	// 查询角色态
 	bool GetResolvedNpcState(const FGameplayTag& NpcTag, FMiniNpcResolvedState& OutState) const;
 

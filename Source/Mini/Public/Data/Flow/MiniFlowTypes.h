@@ -108,16 +108,24 @@ struct FMiniTransitionPhaseEvent
 	float Duration = 0.0f;
 };
 
+USTRUCT(BlueprintType)
 struct FMiniEndingResult
 {
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Ending")
 	FGameplayTag EndingTag;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Ending")
 	FText Title;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Ending")
 	FText Description;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Ending")
 	int32 CompletedKeyQuestCount = 0;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Ending")
 	int32 TotalKeyQuestCount = 0;
 };
 

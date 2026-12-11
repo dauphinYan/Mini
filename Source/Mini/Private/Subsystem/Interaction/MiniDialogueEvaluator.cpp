@@ -100,6 +100,7 @@ namespace
 			return true;
 		}
 
+		Option.LabelWithoutCost = Option.DisplayText;
 		Option.DisplayText = FText::Format(LOCTEXT("WithCost", "{0}（{1} 小时）"),
 			Option.DisplayText, FText::AsNumber(Option.CostHours));
 		return true;

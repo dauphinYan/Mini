@@ -273,6 +273,12 @@ void UMiniWorldDirectorSubsystem::UnregisterEnvironmentController(AMiniEnvironme
 	}
 }
 
+FText UMiniWorldDirectorSubsystem::GetNpcDisplayName(const FGameplayTag& NpcTag) const
+{
+	const FMiniNpcScheduleDefinition* Definition = DirectorConfig ? DirectorConfig->FindNpcSchedule(NpcTag) : nullptr;
+	return Definition ? Definition->DisplayName : FText::GetEmpty();
+}
+
 bool UMiniWorldDirectorSubsystem::GetResolvedNpcState(const FGameplayTag& NpcTag, FMiniNpcResolvedState& OutState) const
 {
 	if (const FMiniNpcResolvedState* State = CurrentSnapshot.NpcStates.Find(NpcTag))

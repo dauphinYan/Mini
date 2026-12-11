@@ -1,12 +1,12 @@
 #include "Gameplay/MiniFlowPlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InputComponent.h"
-#include "Data/MiniGameplayTags.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Gameplay/MiniFlowWidget.h"
 #include "Subsystem/Flow/MiniGameFlowSubsystem.h"
 #include "Subsystem/Interaction/MiniInteractionSubsystem.h"
+#include "Subsystem/Quest/MiniQuestSubsystem.h"
 #include "Subsystem/Time/MiniTimeSubsystem.h"
 #include "Subsystem/World/MiniWorldDirectorSubsystem.h"
 
@@ -30,7 +30,11 @@ void AMiniFlowPlayerController::BeginPlay()
 	{
 		return;
 	}
-	FlowWidget->AddToPlayerScreen();
+	FlowWidget->AddToPlayerScreen(10);
+
+	UMiniQuestSubsystem* Quest = GetGameInstance()->GetSubsystem<UMiniQuestSubsystem>();
+	Quest->OnQuestStateChanged.AddUObject(this, &ThisClass::HandleQuestChanged);
+	FlowWidget->SetHudQuestView(MiniHud::BuildQuestView(*Quest));
 
 	UMiniInteractionSubsystem* Interaction = GetWorld()->GetSubsystem<UMiniInteractionSubsystem>();
 	Interaction->OnDialogueOpened.AddUObject(this, &ThisClass::HandleDialogueOpened);
@@ -53,6 +57,8 @@ void AMiniFlowPlayerController::EndPlay(EEndPlayReason::Type EndPlayReason)
 	GetWorldTimerManager().ClearTimer(PromptTimer);
 	if (FlowWidget)
 	{
+		GetGameInstance()->GetSubsystem<UMiniQuestSubsystem>()->OnQuestStateChanged.RemoveAll(this);
+		PendingCompletionToast.Reset();
 		if (UMiniGameFlowSubsystem* Flow = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>())
 		{
 			Flow->OnTransitionPhaseChanged.RemoveAll(this);
@@ -135,12 +141,21 @@ void AMiniFlowPlayerController::UpdatePrompt()
 	{
 		GetWorld()->GetSubsystem<UMiniInteractionSubsystem>()->FindBestInteractable(GetPawn()->GetActorLocation(), Prompt);
 	}
-	FlowWidget->SetInteractionPrompt(Prompt);
+	SetPrompt(Prompt);
+}
+
+void AMiniFlowPlayerController::SetPrompt(const FText& Prompt)
+{
+	if (!LastPromptText.EqualTo(Prompt))
+	{
+		LastPromptText = Prompt;
+		FlowWidget->SetInteractionPrompt(Prompt);
+	}
 }
 
 void AMiniFlowPlayerController::HandleDialogueOpened(const FMiniActiveDialogueView& View)
 {
-	FlowWidget->SetInteractionPrompt(FText::GetEmpty());
+	SetPrompt(FText::GetEmpty());
 	FlowWidget->ShowDialogue(View);
 	bShowMouseCursor = true;
 	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
@@ -164,31 +179,49 @@ void AMiniFlowPlayerController::HandleDialogueClosed(EMiniDialogueCloseReason)
 
 void AMiniFlowPlayerController::HandleTransition(const FMiniTransitionPhaseEvent& Event)
 {
-	switch (Event.Phase)
+	if (Event.Phase == EMiniTransitionPhase::FadeOut || Event.Phase == EMiniTransitionPhase::BlackHold)
 	{
-	case EMiniTransitionPhase::FadeOut:
-		FlowWidget->SetInteractionPrompt(FText::GetEmpty());
-		FlowWidget->SetClockVisible(false);
-		PlayerCameraManager->StartCameraFade(0.0f, 1.0f, Event.Duration, FLinearColor::Black, false, true);
-		break;
-	case EMiniTransitionPhase::BlackHold:
-		FlowWidget->SetInteractionPrompt(FText::GetEmpty());
-		FlowWidget->SetClockVisible(false);
-		PlayerCameraManager->SetManualCameraFade(1.0f, FLinearColor::Black, false);
-		break;
-	case EMiniTransitionPhase::FadeIn:
-		PlayerCameraManager->StartCameraFade(1.0f, 0.0f, Event.Duration, FLinearColor::Black, false, false);
-		break;
-	case EMiniTransitionPhase::Finished:
-		PlayerCameraManager->StopCameraFade();
-		FlowWidget->SetClockVisible(true);
+		SetPrompt(FText::GetEmpty());
+		FlowWidget->HideQuestToast();
+	}
+
+	if (!FlowWidget->HandleTransitionPhase(Event))
+	{
+		switch (Event.Phase)
+		{
+		case EMiniTransitionPhase::FadeOut:
+			FlowWidget->SetClockVisible(false);
+			PlayerCameraManager->StartCameraFade(0.0f, 1.0f, Event.Duration, FLinearColor::Black, false, true);
+			break;
+		case EMiniTransitionPhase::BlackHold:
+			FlowWidget->SetClockVisible(false);
+			PlayerCameraManager->SetManualCameraFade(1.0f, FLinearColor::Black, false);
+			break;
+		case EMiniTransitionPhase::FadeIn:
+			PlayerCameraManager->StartCameraFade(1.0f, 0.0f, Event.Duration, FLinearColor::Black, false, false);
+			break;
+		case EMiniTransitionPhase::Finished:
+			PlayerCameraManager->StopCameraFade();
+			FlowWidget->SetClockVisible(true);
+			break;
+		}
+	}
+
+	if (Event.Phase == EMiniTransitionPhase::Finished)
+	{
 		UpdatePrompt();
-		break;
+		if (PendingCompletionToast.IsSet())
+		{
+			FlowWidget->ShowQuestToast(PendingCompletionToast.GetValue());
+			PendingCompletionToast.Reset();
+		}
 	}
 }
 
 void AMiniFlowPlayerController::HandleEndingPresented(const FMiniEndingResult& Result)
 {
+	PendingCompletionToast.Reset();
+	FlowWidget->HideQuestToast();
 	FlowWidget->ShowEnding(Result);
 	bShowMouseCursor = true;
 	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
@@ -201,27 +234,53 @@ void AMiniFlowPlayerController::HandleEndingClosed()
 	SetInputMode(FInputModeGameOnly());
 }
 
-void AMiniFlowPlayerController::HandleWorldRefreshed(const FMiniWorldRefreshEvent&)
+void AMiniFlowPlayerController::HandleWorldRefreshed(const FMiniWorldRefreshEvent& Event)
 {
 	const UMiniTimeSubsystem* Time = GetGameInstance()->GetSubsystem<UMiniTimeSubsystem>();
-	const FMiniTimeSnapshot Snapshot = Time->GetCurrentTimeSnapshot();
-	using namespace MiniGameplayTags;
-	FText Weather = LOCTEXT("Sunny", "晴");
-	if (Snapshot.WeatherTag == Time_Weather_Rainy)
+	FlowWidget->SetHudTimeView(MiniHud::BuildTimeView(Time->GetCurrentTimeSnapshot()));
+	if (Event.Reason == EMiniWorldRefreshReason::DebugRefresh)
 	{
-		Weather = LOCTEXT("Rain", "雨");
+		PendingCompletionToast.Reset();
+		FlowWidget->HideQuestToast();
+		UpdatePrompt();
 	}
-	else if (Snapshot.WeatherTag == Time_Weather_Cloudy)
+}
+
+void AMiniFlowPlayerController::HandleQuestChanged(const FMiniQuestStateChangeEvent& Event)
+{
+	const UMiniQuestSubsystem* Quest = GetGameInstance()->GetSubsystem<UMiniQuestSubsystem>();
+	FlowWidget->SetHudQuestView(MiniHud::BuildQuestView(*Quest));
+
+	if (Event.Reason == EMiniQuestChangeReason::Reset || Event.Reason == EMiniQuestChangeReason::DebugOverride)
 	{
-		Weather = LOCTEXT("Cloudy", "阴");
+		PendingCompletionToast.Reset();
+		FlowWidget->HideQuestToast();
+		return;
 	}
-	else if (Snapshot.WeatherTag == Time_Weather_FestivalNight)
+	if (Event.Reason == EMiniQuestChangeReason::Expire)
 	{
-		Weather = LOCTEXT("FestivalNight", "祭典夜");
+		// 同一结算窗口内，时间推进可能令其他任务过期。
+		return;
 	}
 
-	FlowWidget->SetClockText(FText::Format(LOCTEXT("Clock", "第 {0} 天   {1}:00   {2}"),
-		FText::AsNumber(Snapshot.Day), FText::AsNumber(Snapshot.Hour), Weather));
+	const FMiniQuestDefinition* Definition = Quest->GetQuestDefinition(Event.QuestTag);
+	if (!Definition)
+	{
+		return;
+	}
+
+	const bool bCompleted = Event.Reason == EMiniQuestChangeReason::Complete;
+	const bool bBusy = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>()->IsBusy();
+	const FText Format = bCompleted ? LOCTEXT("QuestCompleted", "已完成：{0}") : LOCTEXT("QuestAccepted", "已接取：{0}");
+	const FMiniHudQuestToast Toast{Definition->DisplayName, Event.CurrentState, FText::Format(Format, Definition->DisplayName)};
+	if (bCompleted && bBusy)
+	{
+		PendingCompletionToast = Toast;
+	}
+	else if (!bBusy)
+	{
+		FlowWidget->ShowQuestToast(Toast);
+	}
 }
 
 #undef LOCTEXT_NAMESPACE

@@ -6,8 +6,7 @@
 
 class UMiniInteractableComponent;
 class UMiniNpcScheduleComponent;
-class UWidgetComponent;
-struct FMiniNpcResolvedState;
+class UMiniNpcNameplateComponent;
 
 UCLASS(config = Game)
 class MINI_API AMiniNpcCharacter : public AMiniCharacterBase
@@ -22,14 +21,8 @@ public:
 
 	virtual void PostInitializeComponents() override;
 
-	virtual void BeginPlay() override;
-
-	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
-
 private:
 	void SyncNpcTags();
-
-	void HandleNpcStateApplied(const FMiniNpcResolvedState& State);
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "NPC", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UMiniNpcScheduleComponent> ScheduleComponent;
@@ -38,7 +31,7 @@ private:
 	TObjectPtr<UMiniInteractableComponent> InteractableComponent;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "NPC", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UWidgetComponent> NameplateWidgetComponent;
+	TObjectPtr<UMiniNpcNameplateComponent> NameplateWidgetComponent;
 
 	/** 统一角色标签 */
 	UPROPERTY(EditAnywhere, Category = "NPC", meta = (Categories = "NPC"))
