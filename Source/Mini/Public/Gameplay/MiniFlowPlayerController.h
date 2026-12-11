@@ -2,7 +2,7 @@
 
 #include "Data/Interaction/MiniInteractionTypes.h"
 #include "GameFramework/PlayerController.h"
-#include "Gameplay/MiniHudTypes.h"
+#include "UI/HUD/MiniHudTypes.h"
 #include "TimerManager.h"
 #include "MiniFlowPlayerController.generated.h"
 

@@ -1,4 +1,4 @@
-#include "Gameplay/MiniHudTypes.h"
+#include "UI/HUD/MiniHudTypes.h"
 #include "Data/MiniGameplayTags.h"
 #include "Data/Time/MiniTimeTypes.h"
 #include "Subsystem/Quest/MiniQuestSubsystem.h"

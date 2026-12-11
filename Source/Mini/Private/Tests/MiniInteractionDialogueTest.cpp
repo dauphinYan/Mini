@@ -12,7 +12,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerStart.h"
-#include "Gameplay/MiniInteractableComponent.h"
+#include "Component/Interaction/MiniInteractableComponent.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/DataValidation.h"
 #include "Misc/ScopeExit.h"

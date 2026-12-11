@@ -9,8 +9,8 @@
 #include "Subsystem/World/MiniWorldStateEvaluator.h"
 #include "World/MiniEnvironmentController.h"
 #include "World/MiniNpcAnchorPoint.h"
-#include "World/MiniNpcScheduleComponent.h"
-#include "World/MiniWorldObjectComponent.h"
+#include "Component/NPC/MiniNpcScheduleComponent.h"
+#include "Component/World/MiniWorldObjectComponent.h"
 
 DEFINE_LOG_CATEGORY(LogMiniWorld);
 

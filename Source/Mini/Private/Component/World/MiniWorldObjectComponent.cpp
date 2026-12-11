@@ -1,4 +1,4 @@
-#include "World/MiniWorldObjectComponent.h"
+#include "Component/World/MiniWorldObjectComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/MeshComponent.h"
 #include "Engine/World.h"

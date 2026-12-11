@@ -1,9 +1,9 @@
 #include "Character/MiniNpcCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Gameplay/MiniNpcNameplateComponent.h"
+#include "Component/NPC/MiniNpcNameplateComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Gameplay/MiniInteractableComponent.h"
-#include "World/MiniNpcScheduleComponent.h"
+#include "Component/Interaction/MiniInteractableComponent.h"
+#include "Component/NPC/MiniNpcScheduleComponent.h"
 
 AMiniNpcCharacter::AMiniNpcCharacter()
 {

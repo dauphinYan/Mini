@@ -3,7 +3,7 @@
 #include "Components/InputComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
-#include "Gameplay/MiniFlowWidget.h"
+#include "UI/Flow/MiniFlowWidget.h"
 #include "Subsystem/Flow/MiniGameFlowSubsystem.h"
 #include "Subsystem/Interaction/MiniInteractionSubsystem.h"
 #include "Subsystem/Quest/MiniQuestSubsystem.h"

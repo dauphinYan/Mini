@@ -1,4 +1,4 @@
-#include "Gameplay/MiniDialogueOptionWidget.h"
+#include "UI/Dialogue/MiniDialogueOptionWidget.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 

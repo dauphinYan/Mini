@@ -4,7 +4,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "Gameplay/MiniInteractableComponent.h"
+#include "Component/Interaction/MiniInteractableComponent.h"
 #include "Subsystem/Flow/MiniGameFlowSubsystem.h"
 #include "Subsystem/Interaction/MiniDialogueEvaluator.h"
 #include "Subsystem/Quest/MiniQuestSubsystem.h"

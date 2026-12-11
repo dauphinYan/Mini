@@ -1,8 +1,8 @@
-#include "Gameplay/MiniInteractableComponent.h"
+#include "Component/Interaction/MiniInteractableComponent.h"
 #include "Data/Interaction/MiniDialogueConfig.h"
 #include "Engine/World.h"
 #include "Subsystem/Interaction/MiniInteractionSubsystem.h"
-#include "World/MiniNpcScheduleComponent.h"
+#include "Component/NPC/MiniNpcScheduleComponent.h"
 
 void UMiniInteractableComponent::BeginPlay()
 {

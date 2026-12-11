@@ -1,9 +1,9 @@
-#include "Gameplay/MiniFlowWidget.h"
+#include "UI/Flow/MiniFlowWidget.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Engine/World.h"
-#include "Gameplay/MiniDialogueWidget.h"
+#include "UI/Dialogue/MiniDialogueWidget.h"
 #include "Gameplay/MiniFlowPlayerController.h"
 
 #define LOCTEXT_NAMESPACE "MiniFlowWidget"

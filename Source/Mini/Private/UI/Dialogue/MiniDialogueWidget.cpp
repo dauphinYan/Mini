@@ -1,8 +1,8 @@
-#include "Gameplay/MiniDialogueWidget.h"
+#include "UI/Dialogue/MiniDialogueWidget.h"
 #include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
 #include "Data/Interaction/MiniInteractionTypes.h"
-#include "Gameplay/MiniDialogueOptionWidget.h"
+#include "UI/Dialogue/MiniDialogueOptionWidget.h"
 
 #define LOCTEXT_NAMESPACE "MiniDialogueWidget"
 

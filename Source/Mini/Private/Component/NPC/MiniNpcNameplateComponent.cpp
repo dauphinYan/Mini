@@ -1,12 +1,12 @@
-#include "Gameplay/MiniNpcNameplateComponent.h"
+#include "Component/NPC/MiniNpcNameplateComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "Gameplay/MiniInteractableComponent.h"
-#include "Gameplay/MiniNpcNameplateWidget.h"
+#include "Component/Interaction/MiniInteractableComponent.h"
+#include "UI/Nameplate/MiniNpcNameplateWidget.h"
 #include "Subsystem/Flow/MiniGameFlowSubsystem.h"
 #include "Subsystem/Interaction/MiniInteractionSubsystem.h"
 #include "Subsystem/World/MiniWorldDirectorSubsystem.h"
-#include "World/MiniNpcScheduleComponent.h"
+#include "Component/NPC/MiniNpcScheduleComponent.h"
 
 UMiniNpcNameplateComponent::UMiniNpcNameplateComponent()
 {

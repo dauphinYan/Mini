@@ -1,4 +1,4 @@
-#include "Gameplay/MiniNpcNameplateWidget.h"
+#include "UI/Nameplate/MiniNpcNameplateWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/SizeBox.h"

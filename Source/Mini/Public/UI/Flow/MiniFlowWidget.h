@@ -2,7 +2,7 @@
 
 #include "Blueprint/UserWidget.h"
 #include "Data/Flow/MiniFlowTypes.h"
-#include "Gameplay/MiniHudTypes.h"
+#include "UI/HUD/MiniHudTypes.h"
 #include "TimerManager.h"
 #include "MiniFlowWidget.generated.h"
 

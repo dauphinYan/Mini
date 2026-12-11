@@ -27,17 +27,6 @@ public:
 
 	virtual void BeginPlay() override;
 
-public:
-	/** 查询交互提示 */
-	FText GetInteractionPrompt() const;
-
-	/** 打开物件对白 */
-	UFUNCTION(BlueprintCallable, Category = "Flow")
-	void Interact() const;
-
-	/** 判断交互距离 */
-	bool IsInRange(const FVector& PlayerLocation) const;
-
 private:
 	void SyncInteractableComponent();
 
