@@ -4,10 +4,9 @@
 #include "Data/MiniGameplayTags.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
-#include "Gameplay/MiniFlowPoint.h"
 #include "Gameplay/MiniFlowWidget.h"
 #include "Subsystem/Flow/MiniGameFlowSubsystem.h"
+#include "Subsystem/Interaction/MiniInteractionSubsystem.h"
 #include "Subsystem/Time/MiniTimeSubsystem.h"
 #include "Subsystem/World/MiniWorldDirectorSubsystem.h"
 
@@ -32,6 +31,11 @@ void AMiniFlowPlayerController::BeginPlay()
 		return;
 	}
 	FlowWidget->AddToPlayerScreen();
+
+	UMiniInteractionSubsystem* Interaction = GetWorld()->GetSubsystem<UMiniInteractionSubsystem>();
+	Interaction->OnDialogueOpened.AddUObject(this, &ThisClass::HandleDialogueOpened);
+	Interaction->OnDialogueUpdated.AddUObject(this, &ThisClass::HandleDialogueUpdated);
+	Interaction->OnDialogueClosed.AddUObject(this, &ThisClass::HandleDialogueClosed);
 
 	UMiniGameFlowSubsystem* Flow = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>();
 	Flow->OnTransitionPhaseChanged.AddUObject(this, &ThisClass::HandleTransition);
@@ -59,6 +63,13 @@ void AMiniFlowPlayerController::EndPlay(EEndPlayReason::Type EndPlayReason)
 		{
 			Director->OnWorldPresentationRefreshed.RemoveAll(this);
 		}
+		if (UMiniInteractionSubsystem* Interaction = GetWorld()->GetSubsystem<UMiniInteractionSubsystem>())
+		{
+			Interaction->OnDialogueOpened.RemoveAll(this);
+			Interaction->OnDialogueUpdated.RemoveAll(this);
+			Interaction->OnDialogueClosed.RemoveAll(this);
+			Interaction->CloseDialogue();
+		}
 		FlowWidget->RemoveFromParent();
 		FlowWidget = nullptr;
 	}
@@ -70,20 +81,30 @@ void AMiniFlowPlayerController::SetupInputComponent()
 	Super::SetupInputComponent();
 	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ThisClass::Interact);
 	InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &ThisClass::RestartFromEnding);
+	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ThisClass::CancelDialogue);
+
+	const FKey OptionKeys[] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four};
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(OptionKeys); ++Index)
+	{
+		FInputKeyBinding Binding(FInputChord(OptionKeys[Index]), IE_Pressed);
+		Binding.KeyDelegate.GetDelegateForManualSet().BindUObject(this, &ThisClass::SelectDialogueOption, Index);
+		InputComponent->KeyBindings.Add(MoveTemp(Binding));
+	}
 }
 
 void AMiniFlowPlayerController::Interact()
 {
-	UMiniGameFlowSubsystem* Flow = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>();
-	if (Flow->IsBusy() || Flow->IsGameplayInputLocked())
+	const UMiniGameFlowSubsystem* Flow = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>();
+	if (!FlowWidget || !GetPawn() || Flow->IsBusy() || Flow->IsGameplayInputLocked())
 	{
 		return;
 	}
 
+	UMiniInteractionSubsystem* Interaction = GetWorld()->GetSubsystem<UMiniInteractionSubsystem>();
 	FText Prompt;
-	if (AMiniFlowPoint* Point = FindNearbyPoint(Prompt))
+	if (UMiniInteractableComponent* Target = Interaction->FindBestInteractable(GetPawn()->GetActorLocation(), Prompt))
 	{
-		Point->Interact();
+		Interaction->TryBeginInteraction(Target);
 	}
 }
 
@@ -96,43 +117,49 @@ void AMiniFlowPlayerController::RestartFromEnding()
 	}
 }
 
+void AMiniFlowPlayerController::SelectDialogueOption(int32 OptionIndex)
+{
+	GetWorld()->GetSubsystem<UMiniInteractionSubsystem>()->SelectOption(OptionIndex);
+}
+
+void AMiniFlowPlayerController::CancelDialogue()
+{
+	GetWorld()->GetSubsystem<UMiniInteractionSubsystem>()->CloseDialogue();
+}
+
 void AMiniFlowPlayerController::UpdatePrompt()
 {
 	const UMiniGameFlowSubsystem* Flow = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>();
 	FText Prompt;
-	if (!Flow->IsBusy() && !Flow->IsGameplayInputLocked())
+	if (GetPawn() && !Flow->IsBusy() && !Flow->IsGameplayInputLocked())
 	{
-		FindNearbyPoint(Prompt);
+		GetWorld()->GetSubsystem<UMiniInteractionSubsystem>()->FindBestInteractable(GetPawn()->GetActorLocation(), Prompt);
 	}
 	FlowWidget->SetInteractionPrompt(Prompt);
 }
 
-AMiniFlowPoint* AMiniFlowPlayerController::FindNearbyPoint(FText& OutPrompt) const
+void AMiniFlowPlayerController::HandleDialogueOpened(const FMiniActiveDialogueView& View)
 {
-	const APawn* PlayerPawn = GetPawn();
-	if (!PlayerPawn)
-	{
-		return nullptr;
-	}
+	FlowWidget->SetInteractionPrompt(FText::GetEmpty());
+	FlowWidget->ShowDialogue(View);
+	bShowMouseCursor = true;
+	SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+}
 
-	const FVector PlayerLocation = PlayerPawn->GetActorLocation();
-	AMiniFlowPoint* Nearest = nullptr;
-	double NearestDistanceSq = TNumericLimits<double>::Max();
-	for (TActorIterator<AMiniFlowPoint> It(GetWorld()); It; ++It)
+void AMiniFlowPlayerController::HandleDialogueUpdated(const FMiniActiveDialogueView& View)
+{
+	FlowWidget->ShowDialogue(View);
+}
+
+void AMiniFlowPlayerController::HandleDialogueClosed(EMiniDialogueCloseReason)
+{
+	FlowWidget->HideDialogue();
+	const UMiniGameFlowSubsystem* Flow = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>();
+	if (Flow->GetCurrentState() != EMiniFlowState::EndingScreen)
 	{
-		const double DistanceSq = FVector::DistSquared2D(PlayerLocation, It->GetActorLocation());
-		if (DistanceSq < NearestDistanceSq && It->IsInRange(PlayerLocation))
-		{
-			const FText Text = It->GetInteractionPrompt();
-			if (!Text.IsEmpty())
-			{
-				Nearest = *It;
-				NearestDistanceSq = DistanceSq;
-				OutPrompt = Text;
-			}
-		}
+		bShowMouseCursor = false;
+		SetInputMode(FInputModeGameOnly());
 	}
-	return Nearest;
 }
 
 void AMiniFlowPlayerController::HandleTransition(const FMiniTransitionPhaseEvent& Event)

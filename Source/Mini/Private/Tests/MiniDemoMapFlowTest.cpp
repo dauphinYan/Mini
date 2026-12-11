@@ -1,17 +1,21 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Components/Button.h"
+#include "Components/PanelWidget.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
+#include "Gameplay/MiniDialogueWidget.h"
 #include "Gameplay/MiniFlowPlayerController.h"
 #include "Gameplay/MiniFlowPoint.h"
 #include "Gameplay/MiniFlowWidget.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/PackageName.h"
 #include "Subsystem/Flow/MiniGameFlowSubsystem.h"
+#include "Subsystem/Interaction/MiniInteractionSubsystem.h"
 #include "Subsystem/Time/MiniTimeSubsystem.h"
 #include "Subsystem/World/MiniWorldDirectorSubsystem.h"
 #include "Tests/AutomationCommon.h"
@@ -30,6 +34,20 @@ namespace
 			}
 		}
 		return nullptr;
+	}
+
+	UButton* FindDialogueButton(UWorld* World, int32 Index)
+	{
+		TArray<UUserWidget*> FlowWidgets;
+		UWidgetBlueprintLibrary::GetAllWidgetsOfClass(World, FlowWidgets, UMiniFlowWidget::StaticClass());
+		if (FlowWidgets.Num() != 1)
+		{
+			return nullptr;
+		}
+		UMiniDialogueWidget* Dialogue = Cast<UMiniDialogueWidget>(FlowWidgets[0]->GetWidgetFromName(TEXT("DialogueWidget")));
+		UPanelWidget* Options = Dialogue ? Cast<UPanelWidget>(Dialogue->GetWidgetFromName(TEXT("OptionsBox"))) : nullptr;
+		UUserWidget* Row = Options ? Cast<UUserWidget>(Options->GetChildAt(Index)) : nullptr;
+		return Row ? Cast<UButton>(Row->GetWidgetFromName(TEXT("OptionButton"))) : nullptr;
 	}
 
 	bool PlacePlayerAtPoint(AMiniFlowPlayerController& Controller, const TCHAR* PointLabel)
@@ -72,11 +90,39 @@ bool FMiniDemoMapFlowTest::RunTest(const FString& Parameters)
 		TArray<UUserWidget*> Widgets;
 		UWidgetBlueprintLibrary::GetAllWidgetsOfClass(World, Widgets, UMiniFlowWidget::StaticClass());
 		TestEqual(TEXT("Controller adds one flow widget"), Widgets.Num(), 1);
+		if (Widgets.Num() == 1)
+		{
+			for (const FName Name : {FName(TEXT("ClockText")), FName(TEXT("PromptText")), FName(TEXT("EndingPanel")),
+				FName(TEXT("EndingTitleText")), FName(TEXT("EndingDescriptionText")), FName(TEXT("EndingCountText")),
+				FName(TEXT("RestartButton")), FName(TEXT("DialogueWidget"))})
+			{
+				TestNotNull(*FString::Printf(TEXT("Flow widget binds %s"), *Name.ToString()), Widgets[0]->GetWidgetFromName(Name));
+			}
+		}
+		UMiniGameFlowSubsystem* Flow = World->GetSubsystem<UMiniGameFlowSubsystem>();
+		UMiniInteractionSubsystem* Interaction = World->GetSubsystem<UMiniInteractionSubsystem>();
+
+		if (TestTrue(TEXT("Move to notice board"), PlacePlayerAtPoint(*Controller, TEXT("Flow - Notice Board"))))
+		{
+			Controller->Interact();
+			FMiniActiveDialogueView View;
+			TestTrue(TEXT("Notice shows dialogue"), Interaction->GetActiveDialogueView(View));
+			TestEqual(TEXT("Notice offers observation only"), View.Options.Num(), 1);
+			Controller->CancelDialogue();
+			TestFalse(TEXT("Cancel clears dialogue and cursor"), Interaction->IsDialogueActive() || Controller->bShowMouseCursor);
+		}
+
 		if (TestTrue(TEXT("Move to bed point"), PlacePlayerAtPoint(*Controller, TEXT("Flow - Rest"))))
 		{
 			Controller->Interact();
-			TestEqual(TEXT("Rest starts with fade out"), World->GetSubsystem<UMiniGameFlowSubsystem>()->GetCurrentState(),
-				EMiniFlowState::FadingOut);
+			TestTrue(TEXT("Bed opens dialogue and captures input"),
+				Interaction->IsDialogueActive() && Controller->bShowMouseCursor && Controller->IsMoveInputIgnored());
+			TestEqual(TEXT("Bed waits for confirmation"), Flow->GetCurrentState(), EMiniFlowState::FreePlay);
+			if (UButton* Button = FindDialogueButton(World, 0); TestNotNull(TEXT("Bed confirmation button"), Button))
+			{
+				Button->OnClicked.Broadcast();
+				TestEqual(TEXT("Rest starts with fade out"), Flow->GetCurrentState(), EMiniFlowState::FadingOut);
+			}
 		}
 		return true;
 	}));
@@ -102,6 +148,11 @@ bool FMiniDemoMapFlowTest::RunTest(const FString& Parameters)
 			TestTrue(TEXT("Set final night"), Time->JumpToTime(4, 18));
 			TestTrue(TEXT("Apply festival presentation"), Flow->DebugRefreshWorld());
 			Controller->Interact();
+			TestEqual(TEXT("Festival waits for confirmation"), Flow->GetCurrentState(), EMiniFlowState::FreePlay);
+			if (UButton* Button = FindDialogueButton(World, 0); TestNotNull(TEXT("Festival confirmation button"), Button))
+			{
+				Button->OnClicked.Broadcast();
+			}
 		}
 		return true;
 	}));

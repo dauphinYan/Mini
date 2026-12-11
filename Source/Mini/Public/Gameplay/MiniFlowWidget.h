@@ -4,8 +4,10 @@
 #include "MiniFlowWidget.generated.h"
 
 struct FMiniEndingResult;
-class STextBlock;
-class SVerticalBox;
+struct FMiniActiveDialogueView;
+class UButton;
+class UMiniDialogueWidget;
+class UTextBlock;
 
 UCLASS()
 class MINI_API UMiniFlowWidget : public UUserWidget
@@ -13,38 +15,60 @@ class MINI_API UMiniFlowWidget : public UUserWidget
 	GENERATED_BODY()
 
 protected:
-	virtual TSharedRef<SWidget> RebuildWidget() override;
+	virtual void NativeConstruct() override;
 
-	virtual void ReleaseSlateResources(bool bReleaseChildren) override;
+	virtual void NativeDestruct() override;
 
 public:
-	// 更新时刻
+	/** 更新时刻 */
 	void SetClockText(const FText& Text);
 
-	// 更新交互提示
+	/** 更新交互提示 */
 	void SetInteractionPrompt(const FText& Text);
 
-	// 显示结局
+	/** 显示结局 */
 	void ShowEnding(const FMiniEndingResult& Result);
 
-	// 关闭结局
+	/** 关闭结局 */
 	void HideEnding();
 
-	// 显隐日程
+	/** 显隐日程 */
 	void SetClockVisible(bool bVisible);
 
+	/** 显示当前对白 */
+	void ShowDialogue(const FMiniActiveDialogueView& View);
+
+	/** 收起当前对白 */
+	void HideDialogue();
+
+protected:
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> ClockText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> PromptText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UWidget> EndingPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> EndingTitleText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> EndingDescriptionText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> EndingCountText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> RestartButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UMiniDialogueWidget> DialogueWidget;
+
 private:
-	FReply RequestRestart();
+	UFUNCTION()
+	void RequestRestart();
 
-	TSharedPtr<STextBlock> Clock;
-
-	TSharedPtr<STextBlock> Prompt;
-
-	TSharedPtr<SVerticalBox> Ending;
-
-	TSharedPtr<STextBlock> EndingTitle;
-
-	TSharedPtr<STextBlock> EndingDescription;
-
-	TSharedPtr<STextBlock> EndingCount;
+	void HandleDialogueOptionClicked(int32 OptionIndex);
 };

@@ -1,86 +1,75 @@
 #include "Gameplay/MiniFlowPoint.h"
 #include "Components/SceneComponent.h"
-#include "Engine/GameInstance.h"
+#include "Data/MiniGameplayTags.h"
 #include "Engine/World.h"
-#include "Subsystem/Flow/MiniGameFlowSubsystem.h"
-#include "Subsystem/Quest/MiniQuestSubsystem.h"
-#include "Subsystem/Time/MiniTimeSubsystem.h"
-
-#define LOCTEXT_NAMESPACE "MiniFlowPoint"
+#include "Gameplay/MiniInteractableComponent.h"
+#include "Subsystem/Interaction/MiniInteractionSubsystem.h"
 
 AMiniFlowPoint::AMiniFlowPoint()
 {
 	PointRoot = CreateDefaultSubobject<USceneComponent>(TEXT("PointRoot"));
 	SetRootComponent(PointRoot);
+	InteractableComponent = CreateDefaultSubobject<UMiniInteractableComponent>(TEXT("Interactable"));
+	InteractableComponent->InteractableType = EMiniInteractableType::Bed;
+}
+
+void AMiniFlowPoint::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	SyncInteractableComponent();
+}
+
+void AMiniFlowPoint::BeginPlay()
+{
+	SyncInteractableComponent();
+	Super::BeginPlay();
 }
 
 FText AMiniFlowPoint::GetInteractionPrompt() const
 {
-	const UGameInstance* GameInstance = GetGameInstance();
-	const UMiniTimeSubsystem* Time = GameInstance->GetSubsystem<UMiniTimeSubsystem>();
-	switch (Action)
+	FText Prompt;
+	if (const UMiniInteractionSubsystem* Interaction = GetWorld()->GetSubsystem<UMiniInteractionSubsystem>())
 	{
-	case EMiniFlowAction::Rest:
-	{
-		const FMiniRestPreview Preview = Time->CalculateRestPreview();
-		if (Preview.bCanRest)
-		{
-			return FText::Format(LOCTEXT("Rest", "E  休息（{0} 小时）"), FText::AsNumber(Preview.CostHours));
-		}
-		return Time->IsFinalFestivalNight() ? LOCTEXT("FinalNight", "请前往广场参加灯火祭") : FText::GetEmpty();
+		Interaction->CanInteractWith(*InteractableComponent, &Prompt);
 	}
-	case EMiniFlowAction::Festival:
-		return Time->IsFinalFestivalNight() ? LOCTEXT("Festival", "E  参加灯火祭") : FText::GetEmpty();
-	case EMiniFlowAction::QuestObject:
-	{
-		const UMiniQuestSubsystem* Quest = GameInstance->GetSubsystem<UMiniQuestSubsystem>();
-		const FGameplayTag QuestTag = Quest->FindQuestForExecutionObject(ObjectTag);
-		if (Quest->CanCompleteQuest(QuestTag))
-		{
-			const FMiniQuestDefinition* Definition = Quest->GetQuestDefinition(QuestTag);
-			return FText::Format(LOCTEXT("Execute", "E  {0}（{1} 小时）"),
-				Definition->DisplayName, FText::AsNumber(Definition->ExecutionCostHours));
-		}
-		if (QuestTag.IsValid() && Quest->GetQuestState(QuestTag) == EMiniQuestState::NotAccepted)
-		{
-			return LOCTEXT("Unaccepted", "先向村民接取任务");
-		}
-		break;
-	}
-	}
-	return FText::GetEmpty();
+	return Prompt;
 }
 
 void AMiniFlowPoint::Interact() const
 {
-	UMiniGameFlowSubsystem* Flow = GetWorld()->GetSubsystem<UMiniGameFlowSubsystem>();
-	if (Flow->IsGameplayInputLocked() || Flow->IsBusy())
+	if (UMiniInteractionSubsystem* Interaction = GetWorld()->GetSubsystem<UMiniInteractionSubsystem>())
 	{
-		return;
-	}
-
-	switch (Action)
-	{
-	case EMiniFlowAction::Rest:
-		Flow->RequestRestToNextPeriod();
-		break;
-	case EMiniFlowAction::Festival:
-		Flow->RequestTriggerFestivalEnding();
-		break;
-	case EMiniFlowAction::QuestObject:
-	{
-		const UMiniQuestSubsystem* Quest = GetGameInstance()->GetSubsystem<UMiniQuestSubsystem>();
-		Flow->RequestExecuteQuest(Quest->FindQuestForExecutionObject(ObjectTag));
-		break;
-	}
+		Interaction->TryBeginInteraction(InteractableComponent);
 	}
 }
 
 bool AMiniFlowPoint::IsInRange(const FVector& PlayerLocation) const
 {
-	return (!TargetActor || !TargetActor->IsHidden())
-		&& FVector::DistSquared2D(GetActorLocation(), PlayerLocation) <= FMath::Square(InteractionRadius)
-		&& FMath::Abs(GetActorLocation().Z - PlayerLocation.Z) <= 180.0;
+	return InteractableComponent->IsTargetAvailable() && InteractableComponent->IsInRange(PlayerLocation);
 }
 
-#undef LOCTEXT_NAMESPACE
+void AMiniFlowPoint::SyncInteractableComponent()
+{
+	using namespace MiniGameplayTags;
+	switch (Action)
+	{
+	case EMiniFlowAction::Rest:
+		InteractableComponent->InteractableType = EMiniInteractableType::Bed;
+		InteractableComponent->TargetTag = Interactable_Bed;
+		break;
+	case EMiniFlowAction::Festival:
+		InteractableComponent->InteractableType = EMiniInteractableType::FestivalPoint;
+		InteractableComponent->TargetTag = Interactable_FestivalPoint;
+		break;
+	case EMiniFlowAction::QuestObject:
+		InteractableComponent->InteractableType = EMiniInteractableType::QuestObject;
+		InteractableComponent->TargetTag = ObjectTag;
+		break;
+	case EMiniFlowAction::NoticeBoard:
+		InteractableComponent->InteractableType = EMiniInteractableType::NoticeBoard;
+		InteractableComponent->TargetTag = Interactable_NoticeBoard;
+		break;
+	}
+	InteractableComponent->TargetActorOverride = TargetActor;
+	InteractableComponent->InteractionRadius = InteractionRadius;
+}

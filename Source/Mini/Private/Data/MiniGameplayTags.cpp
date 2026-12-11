@@ -35,6 +35,9 @@ namespace MiniGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_FlowerBasket, "Interactable.FlowerBasket");
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_TimberStack, "Interactable.TimberStack");
 	UE_DEFINE_GAMEPLAY_TAG(Interactable_FestivalLanternRack, "Interactable.FestivalLanternRack");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_NoticeBoard, "Interactable.NoticeBoard");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_Bed, "Interactable.Bed");
+	UE_DEFINE_GAMEPLAY_TAG(Interactable_FestivalPoint, "Interactable.FestivalPoint");
 
 	UE_DEFINE_GAMEPLAY_TAG(Location_Plaza, "Location.Plaza");
 	UE_DEFINE_GAMEPLAY_TAG(Location_Blacksmith, "Location.Blacksmith");

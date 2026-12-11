@@ -1,10 +1,10 @@
 #pragma once
 
+#include "Data/Interaction/MiniInteractionTypes.h"
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 #include "MiniFlowPlayerController.generated.h"
 
-class AMiniFlowPoint;
 class UMiniFlowWidget;
 struct FMiniEndingResult;
 struct FMiniTransitionPhaseEvent;
@@ -23,18 +23,28 @@ protected:
 	virtual void SetupInputComponent() override;
 
 public:
-	// 操作附近物件
+	/** 操作附近物件 */
 	UFUNCTION(BlueprintCallable, Category = "Flow")
 	void Interact();
 
-	// 从结局重开
+	/** 从结局重开 */
 	UFUNCTION(BlueprintCallable, Category = "Flow")
 	void RestartFromEnding();
+
+	/** 提交对白选项 */
+	void SelectDialogueOption(int32 OptionIndex);
+
+	/** 取消当前对白 */
+	void CancelDialogue();
 
 private:
 	void UpdatePrompt();
 
-	AMiniFlowPoint* FindNearbyPoint(FText& OutPrompt) const;
+	void HandleDialogueOpened(const FMiniActiveDialogueView& View);
+
+	void HandleDialogueUpdated(const FMiniActiveDialogueView& View);
+
+	void HandleDialogueClosed(EMiniDialogueCloseReason Reason);
 
 	void HandleTransition(const FMiniTransitionPhaseEvent& Event);
 
