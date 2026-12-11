@@ -139,15 +139,10 @@ void UMiniWorldDirectorConfig::CollectDefinitionErrors(TArray<FText>& OutErrors)
 
 		for (int32 Index = 0; Index < Definition.Rules.Num(); ++Index)
 		{
-			const FMiniWorldObjectCondition& Condition = Definition.Rules[Index].Condition;
-			const bool bHasNpc = Condition.RequiredPresentNpcTag.IsValid();
-			const bool bHasArea = Condition.RequiredNpcAreaTag.IsValid();
-			if (!IsValidCondition(Condition) || (bHasNpc && !NpcTags.Contains(Condition.RequiredPresentNpcTag))
-				|| (bHasArea && (!bHasNpc || Condition.RequiredNpcAreaTag == LocationRoot
-					|| !Condition.RequiredNpcAreaTag.MatchesTag(LocationRoot))))
+			if (!IsValidCondition(Definition.Rules[Index].Condition))
 			{
 				OutErrors.Add(FText::Format(NSLOCTEXT("MiniWorld", "InvalidObjectRule",
-					"World object {0}, rule {1}. Check the day bounds, required NPC and required area."),
+					"World object {0}, rule {1}. Check the day bounds."),
 					FText::FromString(Definition.ObjectTag.ToString()), FText::AsNumber(Index + 1)));
 			}
 		}

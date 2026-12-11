@@ -53,20 +53,6 @@ struct FMiniWorldCondition
 };
 
 USTRUCT()
-struct FMiniWorldObjectCondition : public FMiniWorldCondition
-{
-	GENERATED_BODY()
-
-	// 须在场角色
-	UPROPERTY(EditAnywhere, Category = "World", meta = (Categories = "NPC"))
-	FGameplayTag RequiredPresentNpcTag;
-
-	// 角色所在区域
-	UPROPERTY(EditAnywhere, Category = "World", meta = (Categories = "Location"))
-	FGameplayTag RequiredNpcAreaTag;
-};
-
-USTRUCT()
 struct FMiniEnvironmentSlotRule
 {
 	GENERATED_BODY()
@@ -193,7 +179,7 @@ struct FMiniWorldObjectStateRule
 
 	// 规则生效条件
 	UPROPERTY(EditAnywhere, Category = "World")
-	FMiniWorldObjectCondition Condition;
+	FMiniWorldCondition Condition;
 
 	// 物件是否显示
 	UPROPERTY(EditAnywhere, Category = "World")

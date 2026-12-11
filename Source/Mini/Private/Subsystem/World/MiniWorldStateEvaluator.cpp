@@ -39,7 +39,7 @@ bool FMiniWorldStateEvaluator::EvaluateWorld(const UMiniWorldDirectorConfig& Con
 
 	for (const FMiniWorldObjectDefinition& Definition : Config.WorldObjects)
 	{
-		Snapshot.ObjectStates.Add(Definition.ObjectTag, EvaluateWorldObject(Definition, Context, Snapshot.NpcStates));
+		Snapshot.ObjectStates.Add(Definition.ObjectTag, EvaluateWorldObject(Definition, Context));
 	}
 
 	OutSnapshot = MoveTemp(Snapshot);
@@ -92,12 +92,12 @@ FMiniNpcResolvedState FMiniWorldStateEvaluator::EvaluateNpc(const FMiniNpcSchedu
 }
 
 FMiniWorldObjectResolvedState FMiniWorldStateEvaluator::EvaluateWorldObject(const FMiniWorldObjectDefinition& ObjDef,
-	const FMiniWorldEvalContext& Context, const TMap<FGameplayTag, FMiniNpcResolvedState>& ResolvedNpcs)
+	const FMiniWorldEvalContext& Context)
 {
 	const FMiniWorldObjectStateRule* MatchedRule = nullptr;
 	for (const FMiniWorldObjectStateRule& Rule : ObjDef.Rules)
 	{
-		if (MatchesObjectCondition(Rule.Condition, Context, ResolvedNpcs) && ShouldReplaceRule(Rule, MatchedRule))
+		if (MatchesCondition(Rule.Condition, Context) && ShouldReplaceRule(Rule, MatchedRule))
 		{
 			MatchedRule = &Rule;
 		}
@@ -118,22 +118,4 @@ bool FMiniWorldStateEvaluator::MatchesCondition(const FMiniWorldCondition& Condi
 		&& (Condition.RequiredWeatherTags.IsEmpty() || Context.WeatherTag.MatchesAny(Condition.RequiredWeatherTags))
 		&& Context.ActiveCausalTags.HasAll(Condition.RequiredCausalTags)
 		&& !Context.ActiveCausalTags.HasAny(Condition.BlockedCausalTags);
-}
-
-bool FMiniWorldStateEvaluator::MatchesObjectCondition(const FMiniWorldObjectCondition& Condition,
-	const FMiniWorldEvalContext& Context, const TMap<FGameplayTag, FMiniNpcResolvedState>& ResolvedNpcs)
-{
-	if (!MatchesCondition(Condition, Context))
-	{
-		return false;
-	}
-
-	if (!Condition.RequiredPresentNpcTag.IsValid())
-	{
-		return !Condition.RequiredNpcAreaTag.IsValid();
-	}
-
-	const FMiniNpcResolvedState* Npc = ResolvedNpcs.Find(Condition.RequiredPresentNpcTag);
-	return Npc && Npc->bIsPresent
-		&& (!Condition.RequiredNpcAreaTag.IsValid() || Npc->AnchorLocationTag.MatchesTag(Condition.RequiredNpcAreaTag));
 }

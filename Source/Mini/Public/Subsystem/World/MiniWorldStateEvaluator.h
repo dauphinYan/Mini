@@ -19,12 +19,8 @@ struct MINI_API FMiniWorldStateEvaluator
 
 	// 求值物件
 	static FMiniWorldObjectResolvedState EvaluateWorldObject(const FMiniWorldObjectDefinition& ObjDef,
-		const FMiniWorldEvalContext& Context, const TMap<FGameplayTag, FMiniNpcResolvedState>& ResolvedNpcs);
+		const FMiniWorldEvalContext& Context);
 
 	// 匹配条件
 	static bool MatchesCondition(const FMiniWorldCondition& Condition, const FMiniWorldEvalContext& Context);
-
-	// 匹配在岗
-	static bool MatchesObjectCondition(const FMiniWorldObjectCondition& Condition, const FMiniWorldEvalContext& Context,
-		const TMap<FGameplayTag, FMiniNpcResolvedState>& ResolvedNpcs);
 };

@@ -90,12 +90,13 @@ bool FMiniWorldEvaluatorSnapshotTest::RunTest(const FString& Parameters)
 	FMiniWorldObjectDefinition& Furnace = Config->WorldObjects.AddDefaulted_GetRef();
 	Furnace.ObjectTag = WorldObject_BlacksmithFurnace;
 	FMiniWorldObjectStateRule& FurnaceOn = Furnace.Rules.AddDefaulted_GetRef();
-	FurnaceOn.Condition.RequiredPresentNpcTag = NPC_LaoTie;
-	FurnaceOn.Condition.RequiredNpcAreaTag = Location_Blacksmith;
+	FurnaceOn.Condition.MinDay = 2;
+	FurnaceOn.Condition.MaxDay = 2;
+	FurnaceOn.Condition.RequiredPeriodTags.AddTag(Time_Period_Afternoon);
 	FurnaceOn.bLit = true;
 	FurnaceOn.bFxActive = true;
 
-	TestTrue(TEXT("Config accepts a valid slot and NPC linked object"), Config->HasValidDefinitions());
+	TestTrue(TEXT("Config accepts independent NPC and object rules"), Config->HasValidDefinitions());
 
 	FMiniWorldEvalContext Context;
 	Context.Day = 2;
@@ -111,7 +112,7 @@ bool FMiniWorldEvaluatorSnapshotTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Environment uses the selected day's rainy preset"),
 		Snapshot.EnvironmentState.bEnableRainFx && Snapshot.EnvironmentState.PresetTag == Env_Preset_AfternoonRainy);
 	const FMiniWorldObjectResolvedState& LitFurnace = Snapshot.ObjectStates.FindChecked(WorldObject_BlacksmithFurnace);
-	TestTrue(TEXT("Furnace follows the NPC's resolved child anchor"), LitFurnace.bLit && LitFurnace.bFxActive);
+	TestTrue(TEXT("World context lights the furnace"), LitFurnace.bLit && LitFurnace.bFxActive);
 
 	FMiniNpcScheduleRule& Away = Schedule.Rules.AddDefaulted_GetRef();
 	Away.Priority = EMiniWorldRulePriority::WeatherOverride;
@@ -125,6 +126,20 @@ bool FMiniWorldEvaluatorSnapshotTest::RunTest(const FString& Parameters)
 	}
 
 	TestFalse(TEXT("Weather override marks the NPC absent"), Snapshot.NpcStates.FindChecked(NPC_LaoTie).bIsPresent);
+	const FMiniWorldObjectResolvedState& UnchangedFurnace = Snapshot.ObjectStates.FindChecked(WorldObject_BlacksmithFurnace);
+	TestTrue(TEXT("Changing the NPC's presence leaves the furnace lit"), UnchangedFurnace.bLit && UnchangedFurnace.bFxActive);
+
+	Away.bIsPresent = true;
+	Away.AnchorLocationTag = Location_Blacksmith_Shelter;
+	FurnaceOn.Condition.RequiredWeatherTags.AddTag(Time_Weather_Sunny);
+	if (!TestTrue(TEXT("Evaluation with a different object rule succeeds"), FMiniWorldStateEvaluator::EvaluateWorld(*Config, Context, Snapshot)))
+	{
+		return false;
+	}
+
+	const FMiniNpcResolvedState& ShelteringNpc = Snapshot.NpcStates.FindChecked(NPC_LaoTie);
+	TestTrue(TEXT("Changing the furnace rule leaves the NPC in the shelter"),
+		ShelteringNpc.bIsPresent && ShelteringNpc.AnchorLocationTag == Location_Blacksmith_Shelter);
 	const FMiniWorldObjectResolvedState& UnlitFurnace = Snapshot.ObjectStates.FindChecked(WorldObject_BlacksmithFurnace);
 	TestTrue(TEXT("Furnace returns to its defaults"), UnlitFurnace.bVisible && !UnlitFurnace.bLit && !UnlitFurnace.bFxActive);
 
