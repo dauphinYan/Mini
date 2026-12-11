@@ -21,6 +21,10 @@ namespace MiniGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Causal_LanternsRescued, "Causal.LanternsRescued");
 	UE_DEFINE_GAMEPLAY_TAG(Causal_RehearsalCompleted, "Causal.RehearsalCompleted");
 
+	UE_DEFINE_GAMEPLAY_TAG(Ending_DimGlow, "Ending.DimGlow");
+	UE_DEFINE_GAMEPLAY_TAG(Ending_WarmTownNight, "Ending.WarmTownNight");
+	UE_DEFINE_GAMEPLAY_TAG(Ending_RadiantFestival, "Ending.RadiantFestival");
+
 	UE_DEFINE_GAMEPLAY_TAG(NPC_LaoTie, "NPC.LaoTie");
 	UE_DEFINE_GAMEPLAY_TAG(NPC_XiaoLing, "NPC.XiaoLing");
 	UE_DEFINE_GAMEPLAY_TAG(NPC_AMo, "NPC.AMo");
